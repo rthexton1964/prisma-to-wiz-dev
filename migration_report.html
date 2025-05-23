@@ -1,0 +1,203 @@
+
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <title>Prisma to Wiz Migration Report</title>
+        <style>
+            body {
+                font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+                line-height: 1.6;
+                max-width: 1200px;
+                margin: 0 auto;
+                padding: 20px;
+                background-color: #f5f5f7;
+            }
+            .container {
+                background: white;
+                padding: 30px;
+                border-radius: 10px;
+                box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+            h1, h2 {
+                color: #1d1d1f;
+                margin-bottom: 20px;
+            }
+            .summary-box {
+                background: #f8f9fa;
+                padding: 20px;
+                border-radius: 8px;
+                margin-bottom: 30px;
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 20px;
+            }
+            .summary-item {
+                text-align: center;
+            }
+            .summary-item h3 {
+                margin: 0;
+                color: #666;
+                font-size: 14px;
+            }
+            .summary-item p {
+                margin: 5px 0 0;
+                font-size: 24px;
+                font-weight: bold;
+                color: #007aff;
+            }
+            table {
+                width: 100%;
+                border-collapse: collapse;
+                margin: 20px 0;
+                background: white;
+            }
+            th, td {
+                padding: 12px 15px;
+                text-align: left;
+                border-bottom: 1px solid #eee;
+            }
+            th {
+                background-color: #f8f9fa;
+                font-weight: 600;
+            }
+            .status {
+                padding: 4px 8px;
+                border-radius: 4px;
+                font-weight: 500;
+            }
+            .success {
+                background-color: #e3fcef;
+                color: #0a7b3e;
+            }
+            .failure {
+                background-color: #ffe5e5;
+                color: #cf1124;
+            }
+            .timestamp {
+                color: #666;
+                font-size: 14px;
+                margin-bottom: 30px;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <h1>Prisma to Wiz Migration Report</h1>
+            <div class="timestamp">Generated on: 2025-05-13T13:16:50.388847</div>
+            
+            <div class="summary-box">
+                <div class="summary-item">
+                    <h3>Total Policies</h3>
+                    <p>5</p>
+                </div>
+                <div class="summary-item">
+                    <h3>Migrated Policies</h3>
+                    <p>5</p>
+                </div>
+                <div class="summary-item">
+                    <h3>Total Resources</h3>
+                    <p>5</p>
+                </div>
+                <div class="summary-item">
+                    <h3>Migrated Resources</h3>
+                    <p>5</p>
+                </div>
+            </div>
+
+            <h2>Policy Migration Status</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Policy ID</th>
+                        <th>Name</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    
+        <tr>
+            <td>pcp-001</td>
+            <td>Disallow Public S3 Buckets</td>
+            <td><span class="status success">Success</span></td>
+        </tr>
+        
+        <tr>
+            <td>pcp-002</td>
+            <td>Enforce MFA on IAM Users</td>
+            <td><span class="status success">Success</span></td>
+        </tr>
+        
+        <tr>
+            <td>pcp-003</td>
+            <td>RDS Encryption Required</td>
+            <td><span class="status success">Success</span></td>
+        </tr>
+        
+        <tr>
+            <td>pcp-004</td>
+            <td>VPC Flow Logs Enabled</td>
+            <td><span class="status success">Success</span></td>
+        </tr>
+        
+        <tr>
+            <td>pcp-005</td>
+            <td>EBS Volume Encryption</td>
+            <td><span class="status success">Success</span></td>
+        </tr>
+        
+                </tbody>
+            </table>
+
+            <h2>Resource Migration Status</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Resource ID</th>
+                        <th>Name</th>
+                        <th>Type</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    
+        <tr>
+            <td>aws-s3-001</td>
+            <td>my-bucket</td>
+            <td>aws.s3.bucket</td>
+            <td><span class="status success">Success</span></td>
+        </tr>
+        
+        <tr>
+            <td>aws-iam-001</td>
+            <td>alice</td>
+            <td>aws.iam.user</td>
+            <td><span class="status success">Success</span></td>
+        </tr>
+        
+        <tr>
+            <td>aws-rds-001</td>
+            <td>production-db</td>
+            <td>aws.rds.instance</td>
+            <td><span class="status success">Success</span></td>
+        </tr>
+        
+        <tr>
+            <td>aws-vpc-001</td>
+            <td>main-vpc</td>
+            <td>aws.vpc</td>
+            <td><span class="status success">Success</span></td>
+        </tr>
+        
+        <tr>
+            <td>aws-ebs-001</td>
+            <td>app-storage</td>
+            <td>aws.ebs.volume</td>
+            <td><span class="status success">Success</span></td>
+        </tr>
+        
+                </tbody>
+            </table>
+        </div>
+    </body>
+    </html>
+    

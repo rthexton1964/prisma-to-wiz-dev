@@ -1,0 +1,68 @@
+{
+  "timestamp": "2025-05-13T13:16:50.388847",
+  "summary": {
+    "total_policies": 5,
+    "total_resources": 5,
+    "migrated_policies": 5,
+    "migrated_resources": 5
+  },
+  "policy_status": [
+    {
+      "id": "pcp-001",
+      "name": "Disallow Public S3 Buckets",
+      "status": "Success"
+    },
+    {
+      "id": "pcp-002",
+      "name": "Enforce MFA on IAM Users",
+      "status": "Success"
+    },
+    {
+      "id": "pcp-003",
+      "name": "RDS Encryption Required",
+      "status": "Success"
+    },
+    {
+      "id": "pcp-004",
+      "name": "VPC Flow Logs Enabled",
+      "status": "Success"
+    },
+    {
+      "id": "pcp-005",
+      "name": "EBS Volume Encryption",
+      "status": "Success"
+    }
+  ],
+  "resource_status": [
+    {
+      "id": "aws-s3-001",
+      "name": "my-bucket",
+      "type": "aws.s3.bucket",
+      "status": "Success"
+    },
+    {
+      "id": "aws-iam-001",
+      "name": "alice",
+      "type": "aws.iam.user",
+      "status": "Success"
+    },
+    {
+      "id": "aws-rds-001",
+      "name": "production-db",
+      "type": "aws.rds.instance",
+      "status": "Success"
+    },
+    {
+      "id": "aws-vpc-001",
+      "name": "main-vpc",
+      "type": "aws.vpc",
+      "status": "Success"
+    },
+    {
+      "id": "aws-ebs-001",
+      "name": "app-storage",
+      "type": "aws.ebs.volume",
+      "status": "Success"
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "policies": [
+    {
+      "wiz_policy_id": "pcp-001",
+      "name": "Disallow Public S3 Buckets",
+      "description": "Ensures S3 buckets are not publicly accessible.",
+      "severity": "High",
+      "rule": {
+        "field": "aws.s3.bucket.acl",
+        "operator": "notEquals",
+        "value": "public-read"
+      },
+      "labels": [
+        "aws",
+        "s3",
+        "public"
+      ]
+    },
+    {
+      "wiz_policy_id": "pcp-002",
+      "name": "Enforce MFA on IAM Users",
+      "description": "Requires MFA to be enabled for all IAM users.",
+      "severity": "Medium",
+      "rule": {
+        "field": "aws.iam.user.mfa_enabled",
+        "operator": "equals",
+        "value": true
+      },
+      "labels": [
+        "aws",
+        "iam",
+        "mfa"
+      ]
+    },
+    {
+      "wiz_policy_id": "pcp-003",
+      "name": "RDS Encryption Required",
+      "description": "Ensures all RDS instances are encrypted.",
+      "severity": "High",
+      "rule": {
+        "field": "aws.rds.instance.encrypted",
+        "operator": "equals",
+        "value": true
+      },
+      "labels": [
+        "aws",
+        "rds",
+        "encryption"
+      ]
+    },
+    {
+      "wiz_policy_id": "pcp-004",
+      "name": "VPC Flow Logs Enabled",
+      "description": "Ensures VPC Flow Logs are enabled for network monitoring.",
+      "severity": "Medium",
+      "rule": {
+        "field": "aws.vpc.flow_logs_enabled",
+        "operator": "equals",
+        "value": true
+      },
+      "labels": [
+        "aws",
+        "vpc",
+        "logging"
+      ]
+    },
+    {
+      "wiz_policy_id": "pcp-005",
+      "name": "EBS Volume Encryption",
+      "description": "Ensures EBS volumes are encrypted.",
+      "severity": "High",
+      "rule": {
+        "field": "aws.ebs.volume.encrypted",
+        "operator": "equals",
+        "value": true
+      },
+      "labels": [
+        "aws",
+        "ebs",
+        "encryption"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "resourceId": "aws-s3-001",
+      "type": "aws.s3.bucket",
+      "name": "my-bucket",
+      "acl": "private"
+    },
+    {
+      "resourceId": "aws-iam-001",
+      "type": "aws.iam.user",
+      "name": "alice",
+      "mfa_enabled": false
+    },
+    {
+      "resourceId": "aws-rds-001",
+      "type": "aws.rds.instance",
+      "name": "production-db",
+      "encrypted": true
+    },
+    {
+      "resourceId": "aws-vpc-001",
+      "type": "aws.vpc",
+      "name": "main-vpc",
+      "flow_logs_enabled": false
+    },
+    {
+      "resourceId": "aws-ebs-001",
+      "type": "aws.ebs.volume",
+      "name": "app-storage",
+      "encrypted": false
+    }
+  ]
+}
