@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rex-AI-Palooza - Prisma to Wiz Migration Suite</title>
+    <style>
+        /* Rex-AI-Palooza Brand Colors and Styling */
+        :root {
+            --rex-ai-palooza-purple: #A100FF;
+            --rex-ai-palooza-pink: #FF6BD6;
+            --rex-ai-palooza-blue: #00D4FF;
+            --rex-ai-palooza-green: #39FF14;
+            --rex-ai-palooza-orange: #FF8C00;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--rex-ai-palooza-purple), var(--rex-ai-palooza-pink));
+            color: white;
+            padding: 50px 30px;
+            text-align: center;
+        }
+
+        .rex-ai-palooza-logo {
+            font-size: 3rem;
+            font-weight: 900;
+            letter-spacing: 4px;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .main-title {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            font-size: 1.3rem;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+
+        .content {
+            padding: 60px 40px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .option-card {
+            background: #f8f9fa;
+            border-radius: 20px;
+            padding: 40px 30px;
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+            cursor: pointer;
+        }
+
+        .option-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+            border-color: var(--rex-ai-palooza-purple);
+        }
+
+        .option-card.simulation {
+            background: linear-gradient(135deg, #e3f2fd, #f3e5f5);
+        }
+
+        .option-card.actual {
+            background: linear-gradient(135deg, #e8f5e8, #fff3e0);
+        }
+
+        .option-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        .option-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .option-description {
+            font-size: 1.1rem;
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        .option-features {
+            text-align: left;
+            margin-bottom: 25px;
+        }
+
+        .option-features li {
+            font-size: 0.95rem;
+            color: #555;
+            margin: 8px 0;
+            list-style: none;
+            position: relative;
+            padding-left: 25px;
+        }
+
+        .option-features li:before {
+            content: "✅";
+            position: absolute;
+            left: 0;
+        }
+
+        .option-btn {
+            background: linear-gradient(135deg, var(--rex-ai-palooza-purple), var(--rex-ai-palooza-pink));
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .option-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(161, 0, 255, 0.4);
+            color: white;
+            text-decoration: none;
+        }
+
+        .actual .option-btn {
+            background: linear-gradient(135deg, var(--rex-ai-palooza-green), #2ecc71);
+        }
+
+        .footer-info {
+            background: #f8f9fa;
+            padding: 30px;
+            text-align: center;
+            color: #666;
+            font-size: 0.95rem;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .version-info {
+            margin-top: 15px;
+            font-size: 0.85rem;
+            opacity: 0.7;
+        }
+
+        @media (max-width: 768px) {
+            .options-grid {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+            
+            .rex-ai-palooza-logo {
+                font-size: 2rem;
+            }
+            
+            .main-title {
+                font-size: 1.8rem;
+            }
+            
+            .option-card {
+                padding: 30px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="rex-ai-palooza-logo">REX-AI-PALOOZA</div>
+            <h1 class="main-title">🔄 Prisma to Wiz Migration Suite</h1>
+            <div class="subtitle">Choose Your Migration Approach</div>
+        </div>
+
+        <div class="content">
+            <!-- Options Grid -->
+            <div class="options-grid">
+                <!-- Simulation/Demo Option -->
+                <div class="option-card simulation" onclick="window.location.href='migration_report_new.html'">
+                    <div class="option-icon">🎭</div>
+                    <div class="option-title">Migration Simulation</div>
+                    <div class="option-description">
+                        Interactive demo with synthetic data to explore the migration process
+                    </div>
+                    <ul class="option-features">
+                        <li>Synthetic data generation</li>
+                        <li>Interactive migration wizard</li>
+                        <li>Detailed reporting dashboard</li>
+                        <li>Export functionality (.rega files)</li>
+                        <li>Perfect for demos and training</li>
+                        <li>No real data required</li>
+                    </ul>
+                    <a href="migration_report_new.html" class="option-btn">
+                        🚀 Start Simulation
+                    </a>
+                </div>
+
+                <!-- Actual Utility Option -->
+                <div class="option-card actual" onclick="window.location.href='prisma_wiz_converter.html'">
+                    <div class="option-icon">🔧</div>
+                    <div class="option-title">Actual Converter</div>
+                    <div class="option-description">
+                        Real Prisma to Wiz conversion utility for production use
+                    </div>
+                    <ul class="option-features">
+                        <li>Upload real Prisma files</li>
+                        <li>Live conversion processing</li>
+                        <li>WizQL policy generation</li>
+                        <li>Production-ready output</li>
+                        <li>Compliance documentation</li>
+                        <li>Batch file processing</li>
+                    </ul>
+                    <a href="prisma_wiz_converter.html" class="option-btn">
+                        🔧 Start Converter
+                    </a>
+                </div>
+            </div>
+
+            <!-- Additional Info -->
+            <div class="footer-info">
+                <h3>🎯 Migration Suite Features</h3>
+                <p>Both tools provide comprehensive Prisma Cloud to Wiz platform migration capabilities with detailed reporting and compliance documentation.</p>
+                
+                <div class="version-info">
+                    <strong>Rex-AI-Palooza Migration Suite v2.1</strong><br>
+                    Advanced Security Platform Migration Technology
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Add click handlers for better mobile experience
+        document.querySelectorAll('.option-card').forEach(card => {
+            card.addEventListener('click', function(e) {
+                // Prevent double navigation if button was clicked
+                if (!e.target.classList.contains('option-btn')) {
+                    const link = this.querySelector('.option-btn');
+                    if (link) {
+                        window.location.href = link.href;
+                    }
+                }
+            });
+        });
+
+        // Add visual feedback
+        document.querySelectorAll('.option-card').forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-10px) scale(1.02)';
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0) scale(1)';
+            });
+        });
+    </script>
+</body>
+</html>

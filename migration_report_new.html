@@ -1,0 +1,1798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rex-AI-Palooza - Prisma to Wiz Migration Utility</title>
+    <style>
+        /* Rex-AI-Palooza Brand Colors and Styling */
+        :root {
+            --rex-ai-palooza-purple: #A100FF;
+            --rex-ai-palooza-pink: #FF006E;
+            --rex-ai-palooza-blue: #0066CC;
+            --rex-ai-palooza-dark: #1A1A1A;
+            --rex-ai-palooza-light-gray: #F5F5F5;
+            --rex-ai-palooza-medium-gray: #E5E5E5;
+            --rex-ai-palooza-text: #333333;
+            --success-green: #00C853;
+            --warning-orange: #FF9800;
+            --error-red: #F44336;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            background: linear-gradient(135deg, var(--rex-ai-palooza-light-gray) 0%, #ffffff 100%);
+            color: var(--rex-ai-palooza-text);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header Styling */
+        .header {
+            background: linear-gradient(135deg, var(--rex-ai-palooza-purple) 0%, var(--rex-ai-palooza-pink) 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(161, 0, 255, 0.2);
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .header .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+
+        .rex-ai-palooza-logo {
+            font-size: 2.5rem;
+            font-weight: 900;
+            letter-spacing: 3px;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .nav-link {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .nav-link:hover {
+            background: rgba(255,255,255,0.3);
+            color: white;
+            text-decoration: none;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+
+        /* Status Flow Section */
+        .status-section {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            border-left: 5px solid var(--rex-ai-palooza-purple);
+        }
+
+        .status-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 25px;
+        }
+
+        .status-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--rex-ai-palooza-purple);
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .status-indicator.ready {
+            background: var(--rex-ai-palooza-medium-gray);
+            color: var(--rex-ai-palooza-text);
+        }
+
+        .status-indicator.generating {
+            background: linear-gradient(45deg, var(--rex-ai-palooza-blue), var(--rex-ai-palooza-purple));
+            color: white;
+            animation: pulse 2s infinite;
+        }
+
+        .status-indicator.complete {
+            background: var(--success-green);
+            color: white;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+
+        @keyframes glow {
+            0% { box-shadow: 0 0 5px rgba(161, 0, 255, 0.5); }
+            50% { box-shadow: 0 0 20px rgba(161, 0, 255, 0.8), 0 0 30px rgba(161, 0, 255, 0.6); }
+            100% { box-shadow: 0 0 5px rgba(161, 0, 255, 0.5); }
+        }
+
+        .btn-highlight {
+            animation: glow 2s ease-in-out infinite;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            width: 100%;
+            height: 8px;
+            background: var(--rex-ai-palooza-medium-gray);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--rex-ai-palooza-purple), var(--rex-ai-palooza-pink));
+            border-radius: 4px;
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+
+        .progress-bar.animated {
+            background: linear-gradient(90deg, var(--rex-ai-palooza-purple), var(--rex-ai-palooza-pink), var(--rex-ai-palooza-blue), var(--rex-ai-palooza-purple));
+            background-size: 200% 100%;
+            animation: shimmer 2s linear infinite;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+
+        .progress-text {
+            text-align: center;
+            margin-top: 10px;
+            font-weight: 500;
+            color: var(--rex-ai-palooza-text);
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--rex-ai-palooza-purple), var(--rex-ai-palooza-pink));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(161, 0, 255, 0.3);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--rex-ai-palooza-purple);
+            border: 2px solid var(--rex-ai-palooza-purple);
+        }
+
+        .btn-secondary:hover {
+            background: var(--rex-ai-palooza-purple);
+            color: white;
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--rex-ai-palooza-purple);
+            border: 2px solid var(--rex-ai-palooza-purple);
+        }
+
+        .btn-outline:hover {
+            background: var(--rex-ai-palooza-purple);
+            color: white;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        /* Summary Cards */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .summary-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            border-top: 4px solid var(--rex-ai-palooza-purple);
+            transition: transform 0.3s ease;
+        }
+
+        .summary-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .summary-card h3 {
+            color: var(--rex-ai-palooza-purple);
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .summary-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--rex-ai-palooza-dark);
+            margin-bottom: 5px;
+        }
+
+        .summary-label {
+            color: var(--rex-ai-palooza-text);
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        /* Migration Status Cards */
+        .migration-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .migration-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            border-left: 5px solid var(--rex-ai-palooza-blue);
+        }
+
+        .migration-card h4 {
+            color: var(--rex-ai-palooza-blue);
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+
+        .migration-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--rex-ai-palooza-medium-gray);
+        }
+
+        .status-dot.pending {
+            background: var(--rex-ai-palooza-medium-gray);
+        }
+
+        .status-dot.in-progress {
+            background: var(--warning-orange);
+            animation: pulse 2s infinite;
+        }
+
+        .status-dot.complete {
+            background: var(--success-green);
+        }
+
+        .status-dot.error {
+            background: var(--error-red);
+        }
+
+        /* Data Table Styling */
+        .data-section {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            display: none;
+        }
+
+        .data-section.active {
+            display: block;
+        }
+
+        .section-title {
+            color: var(--rex-ai-palooza-purple);
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--rex-ai-palooza-medium-gray);
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: var(--rex-ai-palooza-text);
+            opacity: 0.7;
+            font-size: 0.9rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .summary-grid,
+            .migration-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Tab Styling */
+        .tab-button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px 6px 0 0;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            background: var(--rex-ai-palooza-medium-gray);
+            color: var(--rex-ai-palooza-text);
+        }
+
+        .tab-button.active {
+            background: white;
+            border-bottom: 2px solid var(--rex-ai-palooza-purple);
+        }
+
+        .tab-content {
+            padding: 20px;
+            border-radius: 0 0 12px 12px;
+            background: white;
+        }
+        
+        /* Report Category Styling */
+        .report-category {
+            margin-bottom: 30px;
+        }
+        
+        .category-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px;
+            border-bottom: 2px solid var(--rex-ai-palooza-medium-gray);
+            cursor: pointer;
+        }
+        
+        .category-header h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin: 0;
+        }
+        
+        .toggle-icon {
+            font-size: 1.2rem;
+            margin-left: 10px;
+            transition: transform 0.3s ease;
+        }
+        
+        .category-content {
+            display: none;
+            padding: 20px;
+        }
+        
+        .category-content table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .category-content th, .category-content td {
+            border: 1px solid var(--rex-ai-palooza-medium-gray);
+            padding: 10px;
+            text-align: left;
+        }
+        
+        .category-content th {
+            background: var(--rex-ai-palooza-light-gray);
+        }
+        
+        .category-summary {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-left: 20px;
+        }
+        
+        .stat-badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        
+        .stat-badge.success {
+            background: var(--success-green);
+            color: white;
+        }
+        
+        .stat-badge.warning {
+            background: var(--warning-orange);
+            color: white;
+        }
+        
+        .stat-badge.info {
+            background: var(--rex-ai-palooza-medium-gray);
+            color: var(--rex-ai-palooza-text);
+        }
+        
+        .stat-badge.error {
+            background: var(--error-red);
+            color: white;
+        }
+        
+        /* Export Options Styling */
+        .export-section {
+            margin-top: 30px;
+        }
+        
+        .export-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .table-controls {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        
+        .filter-section {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .pagination-info {
+            font-size: 0.9rem;
+            color: var(--rex-ai-palooza-text);
+            opacity: 0.8;
+        }
+        
+        .pagination-controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+        }
+        
+        .pagination-controls button {
+            padding: 5px 10px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            background: var(--rex-ai-palooza-medium-gray);
+            color: var(--rex-ai-palooza-text);
+        }
+        
+        .pagination-controls button:hover {
+            background: var(--rex-ai-palooza-purple);
+            color: white;
+        }
+        
+        .pagination-controls button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        
+        .pagination-controls button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        
+        .page-btn {
+            padding: 5px 10px;
+            margin: 0 2px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            background: var(--rex-ai-palooza-light-gray);
+            color: var(--rex-ai-palooza-text);
+        }
+        
+        .page-btn.active {
+            background: var(--rex-ai-palooza-purple);
+            color: white;
+        }
+        
+        .page-btn:hover:not(.active) {
+            background: var(--rex-ai-palooza-medium-gray);
+        }
+        
+        /* Risk Level Styling */
+        .risk-critical { color: #e74c3c; font-weight: bold; }
+        .risk-high { color: #f39c12; font-weight: bold; }
+        .risk-medium { color: #f1c40f; font-weight: bold; }
+        .risk-low { color: #27ae60; font-weight: bold; }
+        
+        /* Priority Styling */
+        .priority-critical { color: #e74c3c; font-weight: bold; }
+        .priority-high { color: #f39c12; font-weight: bold; }
+        .priority-medium { color: #3498db; font-weight: bold; }
+        
+        /* Filter Controls */
+        .filter-section input, .filter-section select {
+            padding: 6px 10px;
+            border: 1px solid var(--rex-ai-palooza-medium-gray);
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+        
+        .toggle-icon {
+            transition: transform 0.3s ease;
+            display: inline-block;
+            margin-left: 10px;
+        }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="nav-link">← Back to Main</a>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="rex-ai-palooza-logo">REX-AI-PALOOZA</div>
+            <h1>🔄 Prisma to Wiz Migration Utility</h1>
+            <div class="subtitle">Comprehensive Security Platform Migration Analysis</div>
+            <div class="timestamp" id="timestamp">Ready to Generate Synthetic Data</div>
+        </div>
+
+        <!-- Status Flow Section with Tabs -->
+        <div class="status-section">
+            <!-- Tab Navigation -->
+            <div style="display: flex; margin-bottom: 20px; border-bottom: 2px solid var(--rex-ai-palooza-medium-gray);">
+                <button class="tab-button active" id="dataGenTab" onclick="switchTab('dataGeneration')">
+                    🎯 Data Generation Status
+                </button>
+                <button class="tab-button" id="migrationTab" onclick="switchTab('migration')">
+                    🔄 Migration Status
+                </button>
+            </div>
+
+            <!-- Data Generation Tab Content -->
+            <div id="dataGenerationContent" class="tab-content active">
+                <div class="status-header">
+                    <div class="status-title">Rex-AI-Palooza Synthetic Data Generator</div>
+                    <div class="status-indicator ready" id="dataGenStatusIndicator">
+                        <span id="dataGenStatusIcon">🎪</span>
+                        <span id="dataGenStatusText">Ready to Generate Data</span>
+                    </div>
+                </div>
+
+                <!-- Synthetic Data Configuration -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 30px; margin: 25px 0; padding: 20px; background: rgba(161, 0, 255, 0.05); border-radius: 12px;">
+                    <div>
+                        <h4 style="margin: 0 0 10px 0; color: var(--rex-ai-palooza-purple); font-weight: 600;">Security Policies</h4>
+                        <input type="number" id="policies-count" value="50" min="1" max="1000" 
+                               style="font-size: 1.8rem; font-weight: 700; color: #333; border: 2px solid var(--rex-ai-palooza-purple); 
+                                      border-radius: 8px; padding: 10px; width: 100px; text-align: center; background: white;">
+                    </div>
+                    <div>
+                        <h4 style="margin: 0 0 10px 0; color: var(--rex-ai-palooza-purple); font-weight: 600;">Cloud Resources</h4>
+                        <input type="number" id="resources-count" value="100" min="1" max="10000" 
+                               style="font-size: 1.8rem; font-weight: 700; color: #333; border: 2px solid var(--rex-ai-palooza-purple); 
+                                      border-radius: 8px; padding: 10px; width: 100px; text-align: center; background: white;">
+                    </div>
+                    <div>
+                        <h4 style="margin: 0 0 10px 0; color: var(--rex-ai-palooza-purple); font-weight: 600;">Security Findings</h4>
+                        <input type="number" id="findings-count" value="30" min="1" max="1000" 
+                               style="font-size: 1.8rem; font-weight: 700; color: #333; border: 2px solid var(--rex-ai-palooza-purple); 
+                                      border-radius: 8px; padding: 10px; width: 100px; text-align: center; background: white;">
+                    </div>
+                </div>
+
+                <div class="progress-container">
+                    <div class="progress-bar" id="dataGenProgressBar"></div>
+                </div>
+                <div class="progress-text" id="dataGenProgressText">Configure your data requirements and click "Generate Test Data"</div>
+                
+                <div class="action-buttons">
+                    <button class="btn btn-primary" id="generateTestDataBtn" onclick="generateSyntheticData()">
+                        ✨ Generate Test Data
+                    </button>
+                    <button class="btn btn-secondary" id="proceedToMigrationBtn" onclick="proceedToMigration()" disabled>
+                        Proceed to Migration →
+                    </button>
+                </div>
+            </div>
+
+            <!-- Migration Tab Content -->
+            <div id="migrationContent" class="tab-content" style="display: none;">
+                <div class="status-header">
+                    <div class="status-title">Migration Status</div>
+                    <div class="status-indicator ready" id="statusIndicator">
+                        <span id="statusIcon">⏳</span>
+                        <span id="statusText">Ready to Start Migration</span>
+                    </div>
+                </div>
+                
+                <div class="progress-container">
+                    <div class="progress-bar" id="progressBar"></div>
+                </div>
+                <div class="progress-text" id="progressText">Click "Start Migration" to begin the migration process</div>
+                
+                <div class="action-buttons">
+                    <button class="btn btn-primary" id="generateBtn" onclick="startDataGeneration()">
+                        Generate Data
+                    </button>
+                    <button class="btn btn-secondary" id="migrationBtn" onclick="startMigration()" disabled>
+                        Start Migration
+                    </button>
+                    <button class="btn btn-secondary" onclick="showReport()" id="reportBtn" disabled>
+                        View Report
+                    </button>
+                    <button class="btn btn-outline" onclick="window.location.href='index.html'" title="Return to Main Navigation">
+                        🏠 Home
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Summary Cards -->
+        <div class="summary-grid" id="summarySection" style="display: none;">
+            <div class="summary-card">
+                <h3>Security Policies</h3>
+                <div class="summary-number" id="policies-summary">50/50</div>
+                <div class="summary-label">Successfully Migrated</div>
+            </div>
+            <div class="summary-card">
+                <h3>Cloud Resources</h3>
+                <div class="summary-number" id="resources-summary">100/100</div>
+                <div class="summary-label">Successfully Migrated</div>
+            </div>
+            <div class="summary-card">
+                <h3>Compliance Frameworks</h3>
+                <div class="summary-number" id="compliance-summary">6/6</div>
+                <div class="summary-label">Successfully Migrated</div>
+            </div>
+            <div class="summary-card">
+                <h3>Security Findings</h3>
+                <div class="summary-number" id="findings-summary">30/30</div>
+                <div class="summary-label">Successfully Migrated</div>
+            </div>
+        </div>
+
+        <!-- Migration Status Grid -->
+        <div class="migration-grid" id="migrationSection" style="display: none;">
+            <div class="migration-card">
+                <h4>📋 Compliance Overview</h4>
+                <div class="migration-status">
+                    <div class="status-dot complete" id="complianceDot"></div>
+                    <span id="complianceStatus">Average Compliance: 79.95%</span>
+                </div>
+                <div>Frameworks >80%: 3</div>
+                <div>Frameworks <80%: 3</div>
+            </div>
+            
+            <div class="migration-card">
+                <h4>🛡️ Security Overview</h4>
+                <div class="migration-status">
+                    <div class="status-dot complete" id="securityDot"></div>
+                    <span id="securityStatus">Total Findings: 90</span>
+                </div>
+                <div>Open Findings: 25</div>
+                <div>Critical/High: 45</div>
+            </div>
+            
+            <div class="migration-card">
+                <h4>☁️ Resource Migration</h4>
+                <div class="migration-status">
+                    <div class="status-dot complete" id="resourceDot"></div>
+                    <span id="resourceStatus">1000 Resources Processed</span>
+                </div>
+                <div>AWS Services: Multiple</div>
+                <div>Regions: Global</div>
+            </div>
+            
+            <div class="migration-card">
+                <h4>📊 Policy Migration</h4>
+                <div class="migration-status">
+                    <div class="status-dot complete" id="policyDot"></div>
+                    <span id="policyStatus">70 Policies Migrated</span>
+                </div>
+                <div>Success Rate: 100%</div>
+                <div>Compliance Ready</div>
+            </div>
+        </div>
+
+        <!-- Detailed Report Section -->
+        <div class="data-section" id="reportSection">
+            <div class="section-title">📊 Detailed Migration Report</div>
+            <div class="report-header">
+                <p>🎯 <strong>Rex-AI-Palooza Migration Analysis Complete</strong></p>
+                <p>📅 Generated: <span id="reportTimestamp"></span></p>
+            </div>
+            
+            <!-- Policy Migration Details -->
+            <div class="report-category">
+                <div class="category-header" onclick="toggleCategory('policy')">
+                    <h3>📋 Policy Migration Details <span class="toggle-icon" id="policy-toggle">▼</span></h3>
+                    <div class="category-summary">
+                        <span class="stat-badge success">✅ 70 Migrated</span>
+                        <span class="stat-badge warning">⚠️ 3 Modified</span>
+                        <span class="stat-badge info">📝 70 Total</span>
+                    </div>
+                </div>
+                <div class="category-content" id="policy-content">
+                    <div class="table-controls">
+                        <div class="filter-section">
+                            <input type="text" id="policy-filter" placeholder="🔍 Filter policies..." onkeyup="filterTable('policy')">
+                            <select id="policy-status-filter" onchange="filterTable('policy')">
+                                <option value="">All Status</option>
+                                <option value="✅ Migrated">✅ Migrated</option>
+                                <option value="⚠️ Modified">⚠️ Modified</option>
+                            </select>
+                        </div>
+                        <div class="pagination-info">
+                            <span id="policy-page-info">Showing 1-10 of 70</span>
+                        </div>
+                    </div>
+                    <table class="report-table">
+                        <thead>
+                            <tr>
+                                <th>Policy Name</th>
+                                <th>Source Framework</th>
+                                <th>Wiz Framework</th>
+                                <th>Status</th>
+                                <th>Modifications</th>
+                                <th>Risk Level</th>
+                            </tr>
+                        </thead>
+                        <tbody id="policy-table-body">
+                        </tbody>
+                    </table>
+                    <div class="pagination-controls">
+                        <button onclick="changePage('policy', -1)" id="policy-prev">← Previous</button>
+                        <span id="policy-page-numbers"></span>
+                        <button onclick="changePage('policy', 1)" id="policy-next">Next →</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Resource Migration Details -->
+            <div class="report-category">
+                <div class="category-header" onclick="toggleCategory('resource')">
+                    <h3>🏗️ Resource Migration Details <span class="toggle-icon" id="resource-toggle">▼</span></h3>
+                    <div class="category-summary">
+                        <span class="stat-badge success">✅ 1000 Migrated</span>
+                        <span class="stat-badge error">❌ 0 Failed</span>
+                        <span class="stat-badge info">📦 1000 Total</span>
+                    </div>
+                </div>
+                <div class="category-content" id="resource-content">
+                    <div class="table-controls">
+                        <div class="filter-section">
+                            <input type="text" id="resource-filter" placeholder="🔍 Filter resources..." onkeyup="filterTable('resource')">
+                            <select id="resource-type-filter" onchange="filterTable('resource')">
+                                <option value="">All Types</option>
+                                <option value="EC2 Instance">EC2 Instance</option>
+                                <option value="S3 Bucket">S3 Bucket</option>
+                                <option value="RDS Database">RDS Database</option>
+                                <option value="Lambda Function">Lambda Function</option>
+                                <option value="EKS Cluster">EKS Cluster</option>
+                            </select>
+                            <select id="resource-region-filter" onchange="filterTable('resource')">
+                                <option value="">All Regions</option>
+                                <option value="us-east-1">us-east-1</option>
+                                <option value="us-west-2">us-west-2</option>
+                                <option value="eu-west-1">eu-west-1</option>
+                            </select>
+                        </div>
+                        <div class="pagination-info">
+                            <span id="resource-page-info">Showing 1-10 of 1000</span>
+                        </div>
+                    </div>
+                    <table class="report-table">
+                        <thead>
+                            <tr>
+                                <th>Resource Type</th>
+                                <th>Resource Name</th>
+                                <th>Region</th>
+                                <th>Migration Status</th>
+                                <th>Wiz Asset ID</th>
+                                <th>Environment</th>
+                            </tr>
+                        </thead>
+                        <tbody id="resource-table-body">
+                        </tbody>
+                    </table>
+                    <div class="pagination-controls">
+                        <button onclick="changePage('resource', -1)" id="resource-prev">← Previous</button>
+                        <span id="resource-page-numbers"></span>
+                        <button onclick="changePage('resource', 1)" id="resource-next">Next →</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Compliance Framework Details -->
+            <div class="report-category">
+                <div class="category-header" onclick="toggleCategory('compliance')">
+                    <h3>🔒 Compliance Framework Details <span class="toggle-icon" id="compliance-toggle">▼</span></h3>
+                    <div class="category-summary">
+                        <span class="stat-badge success">✅ 6 Mapped</span>
+                        <span class="stat-badge warning">🔄 2 Partial</span>
+                        <span class="stat-badge info">📋 6 Frameworks</span>
+                    </div>
+                </div>
+                <div class="category-content" id="compliance-content">
+                    <div class="table-controls">
+                        <div class="filter-section">
+                            <input type="text" id="compliance-filter" placeholder="🔍 Filter frameworks..." onkeyup="filterTable('compliance')">
+                            <select id="compliance-status-filter" onchange="filterTable('compliance')">
+                                <option value="">All Status</option>
+                                <option value="✅ Complete">✅ Complete</option>
+                                <option value="🔄 Partial">🔄 Partial</option>
+                            </select>
+                        </div>
+                        <div class="pagination-info">
+                            <span id="compliance-page-info">Showing 1-6 of 6</span>
+                        </div>
+                    </div>
+                    <table class="report-table">
+                        <thead>
+                            <tr>
+                                <th>Framework</th>
+                                <th>Controls Migrated</th>
+                                <th>Controls Modified</th>
+                                <th>Coverage %</th>
+                                <th>Status</th>
+                                <th>Priority</th>
+                            </tr>
+                        </thead>
+                        <tbody id="compliance-table-body">
+                        </tbody>
+                    </table>
+                    <div class="pagination-controls">
+                        <button onclick="changePage('compliance', -1)" id="compliance-prev">← Previous</button>
+                        <span id="compliance-page-numbers"></span>
+                        <button onclick="changePage('compliance', 1)" id="compliance-next">Next →</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Security Findings Details -->
+            <div class="report-category">
+                <div class="category-header" onclick="toggleCategory('security')">
+                    <h3>🛡️ Security Findings Details <span class="toggle-icon" id="security-toggle">▼</span></h3>
+                    <div class="category-summary">
+                        <span class="stat-badge error">🔴 45 Critical</span>
+                        <span class="stat-badge warning">🟡 25 Medium</span>
+                        <span class="stat-badge info">🔵 20 Low</span>
+                    </div>
+                </div>
+                <div class="category-content" id="security-content">
+                    <div class="table-controls">
+                        <div class="filter-section">
+                            <input type="text" id="security-filter" placeholder="🔍 Filter findings..." onkeyup="filterTable('security')">
+                            <select id="security-severity-filter" onchange="filterTable('security')">
+                                <option value="">All Severities</option>
+                                <option value="🔴 Critical">🔴 Critical</option>
+                                <option value="🟡 Medium">🟡 Medium</option>
+                                <option value="🔵 Low">🔵 Low</option>
+                            </select>
+                        </div>
+                        <div class="pagination-info">
+                            <span id="security-page-info">Showing 1-10 of 90</span>
+                        </div>
+                    </div>
+                    <table class="report-table">
+                        <thead>
+                            <tr>
+                                <th>Finding Type</th>
+                                <th>Severity</th>
+                                <th>Resource</th>
+                                <th>Description</th>
+                                <th>Wiz Rule ID</th>
+                                <th>Remediation</th>
+                            </tr>
+                        </thead>
+                        <tbody id="security-table-body">
+                        </tbody>
+                    </table>
+                    <div class="pagination-controls">
+                        <button onclick="changePage('security', -1)" id="security-prev">← Previous</button>
+                        <span id="security-page-numbers"></span>
+                        <button onclick="changePage('security', 1)" id="security-next">Next →</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Export Options -->
+            <div class="export-section">
+                <h4>📤 Export Options</h4>
+                <div class="export-buttons">
+                    <button class="btn btn-secondary" onclick="exportReport('pdf')">📄 Export PDF</button>
+                    <button class="btn btn-secondary" onclick="exportReport('csv')">📊 Export CSV</button>
+                    <button class="btn btn-secondary" onclick="exportReport('rega')">🔧 Export Rega</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Buttons -->
+        <div style="text-align: center; margin: 20px 0;">
+            <button onclick="window.location.href='index.html'" style="background: linear-gradient(135deg, var(--rex-ai-palooza-purple), var(--rex-ai-palooza-pink)); color: white; border: none; padding: 12px 24px; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 12px rgba(161, 0, 255, 0.3); margin: 0 10px;">
+                🏠 Back to Home
+            </button>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p> 2025 Rex-AI-Palooza. All rights reserved. | Powered by Rex-AI-Palooza Security Solutions</p>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 0;
+        const steps = [
+            { text: "Initializing data generation...", progress: 10 },
+            { text: "Scanning security policies...", progress: 25 },
+            { text: "Analyzing cloud resources...", progress: 50 },
+            { text: "Processing compliance frameworks...", progress: 75 },
+            { text: "Generating security findings...", progress: 90 },
+            { text: "Data generation complete!", progress: 100 }
+        ];
+
+        const migrationSteps = [
+            { text: "Preparing migration environment...", progress: 15 },
+            { text: "Migrating security policies...", progress: 35 },
+            { text: "Transferring cloud resources...", progress: 55 },
+            { text: "Updating compliance frameworks...", progress: 75 },
+            { text: "Finalizing security findings...", progress: 95 },
+            { text: "Migration complete!", progress: 100 }
+        ];
+
+        // Global flags to prevent multiple executions
+        let isDataGenerationRunning = false;
+        let isMigrationRunning = false;
+        let isAutoMigrationStarted = false;
+
+        function updateStatus(icon, text, className) {
+            document.getElementById('statusIcon').textContent = icon;
+            document.getElementById('statusText').textContent = text;
+            const indicator = document.getElementById('statusIndicator');
+            indicator.className = `status-indicator ${className}`;
+        }
+
+        function updateProgress(progress, text, animated = false) {
+            const progressBar = document.getElementById('progressBar');
+            const progressText = document.getElementById('progressText');
+            
+            progressBar.style.width = progress + '%';
+            progressText.textContent = text;
+            
+            if (animated) {
+                progressBar.classList.add('animated');
+            } else {
+                progressBar.classList.remove('animated');
+            }
+        }
+
+        function startDataGeneration() {
+            // Prevent multiple data generation runs
+            if (isDataGenerationRunning) {
+                console.log('⚠️ Data generation already running, skipping...');
+                return;
+            }
+            
+            isDataGenerationRunning = true;
+            updateStatus('⚡', 'Generating Data...', 'generating');
+            document.getElementById('generateBtn').disabled = true;
+            
+            currentStep = 0;
+            
+            function nextStep() {
+                if (currentStep < steps.length) {
+                    const step = steps[currentStep];
+                    updateProgress(step.progress, step.text, true);
+                    currentStep++;
+                    
+                    if (currentStep < steps.length) {
+                        setTimeout(nextStep, 1500);
+                    } else {
+                        setTimeout(() => {
+                            updateStatus('✅', 'Data Generation Complete', 'complete');
+                            updateProgress(100, 'Data generation complete! Starting migration...', false);
+                            document.getElementById('migrationBtn').disabled = false;
+                            document.getElementById('summarySection').style.display = 'grid';
+                            updateSummaryCards(); // Update summary cards with user input values
+                            document.getElementById('timestamp').textContent = `Generated on ${new Date().toISOString()}`;
+                            
+                            // Mark data generation as complete
+                            isDataGenerationRunning = false;
+                            
+                            // Automatically start migration after a brief pause (only once)
+                            if (!isAutoMigrationStarted) {
+                                isAutoMigrationStarted = true;
+                                console.log('🎯 Auto-starting migration...');
+                                setTimeout(() => {
+                                    startMigration();
+                                }, 1500);
+                            }
+                        }, 1000);
+                    }
+                }
+            }
+            
+            setTimeout(nextStep, 500);
+        }
+
+        function startMigration() {
+            // Prevent multiple migration runs
+            if (isMigrationRunning) {
+                console.log('⚠️ Migration already running, skipping...');
+                return;
+            }
+            
+            isMigrationRunning = true;
+            updateStatus('🚀', 'Migration in Progress...', 'generating');
+            document.getElementById('migrationBtn').disabled = true;
+            
+            currentStep = 0;
+            
+            function nextMigrationStep() {
+                if (currentStep < migrationSteps.length) {
+                    const step = migrationSteps[currentStep];
+                    updateProgress(step.progress, step.text, true);
+                    
+                    // Update individual migration status dots
+                    if (currentStep >= 1) document.getElementById('complianceDot').className = 'status-dot complete';
+                    if (currentStep >= 2) document.getElementById('resourceDot').className = 'status-dot complete';
+                    if (currentStep >= 3) document.getElementById('securityDot').className = 'status-dot complete';
+                    if (currentStep >= 4) document.getElementById('policyDot').className = 'status-dot complete';
+                    
+                    currentStep++;
+                    
+                    if (currentStep < migrationSteps.length) {
+                        setTimeout(nextMigrationStep, 2000);
+                    } else {
+                        setTimeout(() => {
+                            updateStatus('🎉', 'Migration Complete', 'complete');
+                            updateProgress(100, 'Migration completed successfully! All data has been transferred to Wiz.', false);
+                            document.getElementById('reportBtn').disabled = false;
+                            document.getElementById('migrationSection').style.display = 'grid';
+                            isMigrationRunning = false;
+                            console.log('✅ Migration completed successfully');
+                        }, 1000);
+                    }
+                }
+            }
+            
+            setTimeout(nextMigrationStep, 500);
+        }
+
+        function showReport() {
+            document.getElementById('reportSection').classList.add('active');
+            document.getElementById('reportSection').scrollIntoView({ behavior: 'smooth' });
+            
+            // Set report timestamp
+            document.getElementById('reportTimestamp').textContent = new Date().toISOString();
+            
+            // Populate detailed tables with realistic data
+            populateDetailedTables();
+        }
+
+        function toggleCategory(categoryId) {
+            const content = document.getElementById(categoryId + '-content');
+            const toggle = document.getElementById(categoryId + '-toggle');
+            
+            if (content.style.display === 'none' || content.style.display === '') {
+                content.style.display = 'block';
+                toggle.textContent = '▲';
+                toggle.style.transform = 'rotate(180deg)';
+            } else {
+                content.style.display = 'none';
+                toggle.textContent = '▼';
+                toggle.style.transform = 'rotate(0deg)';
+            }
+        }
+
+        function updateSummaryCards() {
+            const policiesCount = parseInt(document.getElementById('policies-count').value) || 50;
+            const resourcesCount = parseInt(document.getElementById('resources-count').value) || 100;
+            const findingsCount = parseInt(document.getElementById('findings-count').value) || 30;
+            
+            document.getElementById('policies-summary').textContent = `${policiesCount}/${policiesCount}`;
+            document.getElementById('resources-summary').textContent = `${resourcesCount}/${resourcesCount}`;
+            document.getElementById('findings-summary').textContent = `${findingsCount}/${findingsCount}`;
+        }
+
+        function populateDetailedTables() {
+            // Get values from input fields to determine how much data to generate
+            const policiesCount = parseInt(document.getElementById('policies-count').value) || 50;
+            const resourcesCount = parseInt(document.getElementById('resources-count').value) || 100;
+            const findingsCount = parseInt(document.getElementById('findings-count').value) || 30;
+            
+            console.log(`📊 Generating detailed tables with: ${policiesCount} policies, ${resourcesCount} resources, ${findingsCount} findings`);
+            
+            // Update summary cards with actual input values
+            updateSummaryCards();
+            
+            // Generate more policy data based on user input
+            allData.policy = [
+                { name: 'AWS IAM Policy Enforcement', source: 'Prisma Cloud', wiz: 'Wiz IAM Controls', status: '✅ Migrated', modifications: 'None', riskLevel: 'High' },
+                { name: 'S3 Bucket Access Control', source: 'Prisma Cloud', wiz: 'Wiz Storage Controls', status: '✅ Migrated', modifications: 'None', riskLevel: 'Critical' },
+                { name: 'EC2 Security Group Rules', source: 'Prisma Cloud', wiz: 'Wiz Network Controls', status: '⚠️ Modified', modifications: 'Updated port ranges', riskLevel: 'Medium' },
+                { name: 'RDS Encryption Policy', source: 'Prisma Cloud', wiz: 'Wiz Database Controls', status: '✅ Migrated', modifications: 'None', riskLevel: 'High' },
+                { name: 'Lambda Execution Role', source: 'Prisma Cloud', wiz: 'Wiz Serverless Controls', status: '✅ Migrated', modifications: 'None', riskLevel: 'Medium' },
+                { name: 'EKS Cluster Security', source: 'Prisma Cloud', wiz: 'Wiz Kubernetes Controls', status: '⚠️ Modified', modifications: 'RBAC updates', riskLevel: 'Critical' },
+                { name: 'CloudTrail Logging', source: 'Prisma Cloud', wiz: 'Wiz Logging Controls', status: '✅ Migrated', modifications: 'None', riskLevel: 'High' },
+                { name: 'VPC Network ACLs', source: 'Prisma Cloud', wiz: 'Wiz Network Controls', status: '✅ Migrated', modifications: 'None', riskLevel: 'Medium' },
+                { name: 'KMS Key Management', source: 'Prisma Cloud', wiz: 'Wiz Encryption Controls', status: '✅ Migrated', modifications: 'None', riskLevel: 'Critical' },
+                { name: 'API Gateway Security', source: 'Prisma Cloud', wiz: 'Wiz API Controls', status: '⚠️ Modified', modifications: 'Auth updates', riskLevel: 'High' }
+            ];
+            
+            for (let i = 11; i <= policiesCount; i++) {
+                const types = ['IAM', 'S3', 'EC2', 'RDS', 'Lambda', 'VPC', 'KMS', 'CloudTrail'];
+                const statuses = ['✅ Migrated', '⚠️ Modified'];
+                const risks = ['Low', 'Medium', 'High', 'Critical'];
+                const type = types[i % types.length];
+                allData.policy.push({
+                    name: `${type} Security Policy ${i}`,
+                    source: 'Prisma Cloud',
+                    wiz: `Wiz ${type} Controls`,
+                    status: statuses[Math.floor(Math.random() * statuses.length)],
+                    modifications: Math.random() > 0.7 ? 'Updated rules' : 'None',
+                    riskLevel: risks[Math.floor(Math.random() * risks.length)]
+                });
+            }
+
+            // Enhanced Resource Migration Data
+            allData.resource = [];
+            const resourceTypes = ['EC2 Instance', 'S3 Bucket', 'RDS Database', 'Lambda Function', 'EKS Cluster'];
+            const regions = ['us-east-1', 'us-west-2', 'eu-west-1'];
+            const environments = ['Production', 'Staging', 'Development', 'Testing'];
+            
+            for (let i = 1; i <= resourcesCount; i++) {
+                const type = resourceTypes[i % resourceTypes.length];
+                const region = regions[i % regions.length];
+                const env = environments[i % environments.length];
+                allData.resource.push({
+                    type: type,
+                    name: `${type.replace(' ', '-').toLowerCase()}-${i.toString().padStart(4, '0')}`,
+                    region: region,
+                    status: '✅ Migrated',
+                    wizAssetId: `WIZ-${Math.random().toString(36).substr(2, 8).toUpperCase()}`,
+                    environment: env
+                });
+            }
+
+            // Enhanced Compliance Framework Data
+            allData.compliance = [
+                { framework: 'SOC 2 Type II', migrated: 45, modified: 3, coverage: '96%', status: '✅ Complete', priority: 'Critical' },
+                { framework: 'PCI DSS 3.2.1', migrated: 287, modified: 12, coverage: '94%', status: '✅ Complete', priority: 'High' },
+                { framework: 'GDPR', migrated: 156, modified: 8, coverage: '92%', status: '🔄 Partial', priority: 'Critical' },
+                { framework: 'HIPAA', migrated: 124, modified: 6, coverage: '98%', status: '✅ Complete', priority: 'High' },
+                { framework: 'ISO 27001', migrated: 198, modified: 15, coverage: '89%', status: '🔄 Partial', priority: 'Medium' },
+                { framework: 'NIST CSF', migrated: 234, modified: 18, coverage: '91%', status: '✅ Complete', priority: 'High' }
+            ];
+
+            // Enhanced Security Findings Data
+            allData.security = [];
+            const findingTypes = ['Privilege Escalation', 'Data Exposure', 'Misconfiguration', 'Vulnerability', 'Compliance Gap'];
+            const severities = ['🔴 Critical', '🟡 Medium', '🔵 Low'];
+            const remediations = ['Apply patch', 'Update configuration', 'Review permissions', 'Enable encryption', 'Monitor access'];
+            
+            for (let i = 1; i <= findingsCount; i++) {
+                // Distribute severities proportionally based on findings count
+                const criticalThreshold = Math.ceil(findingsCount * 0.5); // 50% critical
+                const mediumThreshold = Math.ceil(findingsCount * 0.78); // 28% medium (50% + 28% = 78%)
+                // Remaining 22% will be low
+                
+                const severity = i <= criticalThreshold ? '🔴 Critical' : 
+                               (i <= mediumThreshold ? '🟡 Medium' : '🔵 Low');
+                const type = findingTypes[i % findingTypes.length];
+                allData.security.push({
+                    type: type,
+                    severity: severity,
+                    resource: `resource-${i.toString().padStart(3, '0')}`,
+                    description: `${type} detected in cloud resource requiring immediate attention`,
+                    wizRuleId: `WIZ-${Math.random().toString(36).substr(2, 6).toUpperCase()}`,
+                    remediation: remediations[i % remediations.length]
+                });
+            }
+
+            // Initialize filtered data and render tables
+            Object.keys(allData).forEach(category => {
+                categoryData[category].filteredData = [...allData[category]];
+                renderTable(category);
+                updatePaginationInfo(category);
+            });
+        }
+
+        function renderTable(category) {
+            const tbody = document.getElementById(category + '-table-body');
+            const data = categoryData[category];
+            const startIndex = (data.currentPage - 1) * data.itemsPerPage;
+            const endIndex = startIndex + data.itemsPerPage;
+            const pageData = data.filteredData.slice(startIndex, endIndex);
+            
+            tbody.innerHTML = '';
+            
+            pageData.forEach(item => {
+                const row = document.createElement('tr');
+                
+                if (category === 'policy') {
+                    row.innerHTML = `
+                        <td>${item.name}</td>
+                        <td>${item.source}</td>
+                        <td>${item.wiz}</td>
+                        <td>${item.status}</td>
+                        <td>${item.modifications}</td>
+                        <td><span class="risk-${item.riskLevel.toLowerCase()}">${item.riskLevel}</span></td>
+                    `;
+                } else if (category === 'resource') {
+                    row.innerHTML = `
+                        <td>${item.type}</td>
+                        <td>${item.name}</td>
+                        <td>${item.region}</td>
+                        <td>${item.status}</td>
+                        <td>${item.wizAssetId}</td>
+                        <td>${item.environment}</td>
+                    `;
+                } else if (category === 'compliance') {
+                    row.innerHTML = `
+                        <td>${item.framework}</td>
+                        <td>${item.migrated}</td>
+                        <td>${item.modified}</td>
+                        <td>${item.coverage}</td>
+                        <td>${item.status}</td>
+                        <td><span class="priority-${item.priority.toLowerCase()}">${item.priority}</span></td>
+                    `;
+                } else if (category === 'security') {
+                    row.innerHTML = `
+                        <td>${item.type}</td>
+                        <td>${item.severity}</td>
+                        <td>${item.resource}</td>
+                        <td>${item.description}</td>
+                        <td>${item.wizRuleId}</td>
+                        <td>${item.remediation}</td>
+                    `;
+                }
+                
+                tbody.appendChild(row);
+            });
+            
+            updatePaginationControls(category);
+        }
+
+        function filterTable(category) {
+            const textFilter = document.getElementById(category + '-filter').value.toLowerCase();
+            let statusFilter = '';
+            
+            // Get the appropriate status filter
+            if (category === 'policy') {
+                statusFilter = document.getElementById(category + '-status-filter').value;
+            } else if (category === 'resource') {
+                const typeFilter = document.getElementById(category + '-type-filter').value;
+                const regionFilter = document.getElementById(category + '-region-filter').value;
+                statusFilter = typeFilter || regionFilter;
+            } else if (category === 'compliance') {
+                statusFilter = document.getElementById(category + '-status-filter').value;
+            } else if (category === 'security') {
+                statusFilter = document.getElementById(category + '-severity-filter').value;
+            }
+            
+            categoryData[category].filteredData = allData[category].filter(item => {
+                const textMatch = Object.values(item).some(value => 
+                    value.toString().toLowerCase().includes(textFilter)
+                );
+                
+                let statusMatch = true;
+                if (statusFilter) {
+                    if (category === 'resource') {
+                        statusMatch = item.type === statusFilter || item.region === statusFilter;
+                    } else if (category === 'policy') {
+                        statusMatch = item.status === statusFilter;
+                    } else if (category === 'compliance') {
+                        statusMatch = item.status === statusFilter;
+                    } else if (category === 'security') {
+                        statusMatch = item.severity === statusFilter;
+                    }
+                }
+                
+                return textMatch && statusMatch;
+            });
+            
+            categoryData[category].currentPage = 1;
+            renderTable(category);
+            updatePaginationInfo(category);
+        }
+
+        function changePage(category, direction) {
+            const data = categoryData[category];
+            const totalPages = Math.ceil(data.filteredData.length / data.itemsPerPage);
+            
+            data.currentPage += direction;
+            if (data.currentPage < 1) data.currentPage = 1;
+            if (data.currentPage > totalPages) data.currentPage = totalPages;
+            
+            renderTable(category);
+            updatePaginationInfo(category);
+        }
+
+        function updatePaginationInfo(category) {
+            const data = categoryData[category];
+            const startIndex = (data.currentPage - 1) * data.itemsPerPage + 1;
+            const endIndex = Math.min(data.currentPage * data.itemsPerPage, data.filteredData.length);
+            const total = data.filteredData.length;
+            
+            document.getElementById(category + '-page-info').textContent = 
+                `Showing ${startIndex}-${endIndex} of ${total}`;
+        }
+
+        function updatePaginationControls(category) {
+            const data = categoryData[category];
+            const totalPages = Math.ceil(data.filteredData.length / data.itemsPerPage);
+            
+            document.getElementById(category + '-prev').disabled = data.currentPage === 1;
+            document.getElementById(category + '-next').disabled = data.currentPage === totalPages;
+            
+            // Update page numbers
+            const pageNumbers = document.getElementById(category + '-page-numbers');
+            let numbersHtml = '';
+            
+            for (let i = 1; i <= Math.min(totalPages, 5); i++) {
+                const pageNum = data.currentPage <= 3 ? i : data.currentPage - 3 + i;
+                if (pageNum <= totalPages) {
+                    const active = pageNum === data.currentPage ? 'active' : '';
+                    numbersHtml += `<button class="page-btn ${active}" onclick="goToPage('${category}', ${pageNum})">${pageNum}</button>`;
+                }
+            }
+            
+            pageNumbers.innerHTML = numbersHtml;
+        }
+
+        function goToPage(category, page) {
+            categoryData[category].currentPage = page;
+            renderTable(category);
+            updatePaginationInfo(category);
+        }
+
+        function exportReport(format) {
+            console.log(`📤 Exporting report in ${format.toUpperCase()} format...`);
+            
+            if (format === 'rega') {
+                // Generate Rega conversion file - the actual Prisma to Wiz migration utility output
+                const regaConversionFile = {
+                    conversionMetadata: {
+                        sourceSystem: "Prisma Cloud",
+                        targetSystem: "Wiz",
+                        conversionTimestamp: new Date().toISOString(),
+                        migrationVersion: "2.1.0",
+                        totalItemsProcessed: allData.policy.length + allData.resource.length + allData.security.length,
+                        conversionStatus: "COMPLETED",
+                        migrationUtilityVersion: "rex-ai-palooza-v2.1"
+                    },
+                    policyConversions: allData.policy.map(p => ({
+                        originalPrismaPolicy: {
+                            policyId: `prisma-${p.name.toLowerCase().replace(/\s+/g, '-')}`,
+                            name: p.name,
+                            type: "security_policy",
+                            ruleLogic: `prisma.cloud.${p.source.toLowerCase().replace(/\s+/g, '.')}`,
+                            severity: p.riskLevel || 'Medium',
+                            complianceFrameworks: ["SOC2", "ISO27001", "NIST"]
+                        },
+                        convertedWizPolicy: {
+                            wizPolicyId: `wiz-${p.name.toLowerCase().replace(/\s+/g, '-')}-converted`,
+                            name: p.wiz,
+                            queryLanguage: "WizQL",
+                            ruleLogic: `wiz.security.${p.wiz.toLowerCase().replace(/\s+/g, '.')}`,
+                            severity: p.riskLevel || 'Medium',
+                            integrations: ["aws", "azure", "gcp"],
+                            automatedRemediation: true
+                        },
+                        conversionMapping: {
+                            statusCode: p.status.includes('✅') ? 'SUCCESS' : 'PENDING',
+                            transformationApplied: p.modifications || 'Direct mapping',
+                            confidenceScore: 0.95,
+                            manualReviewRequired: p.modifications !== 'None'
+                        }
+                    })),
+                    resourceMappings: allData.resource.slice(0, 100).map(r => ({
+                        sourceResource: {
+                            prismaResourceId: `prisma-${r.type.toLowerCase()}-${Math.random().toString(36).substr(2, 9)}`,
+                            resourceType: r.type,
+                            cloudProvider: r.region?.startsWith('us-') ? 'AWS' : 'Azure',
+                            region: r.region,
+                            environment: r.environment,
+                            discoveryMethod: "prisma_cloud_api"
+                        },
+                        wizAssetMapping: {
+                            wizAssetId: r.wizAssetId,
+                            assetType: r.type,
+                            cloudProvider: r.region?.startsWith('us-') ? 'AWS' : 'Azure',
+                            region: r.region,
+                            environment: r.environment,
+                            securityPosture: "ANALYZED",
+                            riskScore: Math.floor(Math.random() * 100),
+                            complianceStatus: "COMPLIANT"
+                        },
+                        mappingMetadata: {
+                            conversionTimestamp: new Date().toISOString(),
+                            mappingConfidence: 0.98,
+                            dataIntegrityVerified: true
+                        }
+                    })),
+                    complianceFrameworkConversions: allData.compliance.map(c => ({
+                        prismaCompliance: {
+                            frameworkName: c.framework,
+                            controlId: c.controlId,
+                            status: c.status,
+                            lastAssessment: "2024-05-29T00:00:00Z"
+                        },
+                        wizComplianceMapping: {
+                            frameworkName: c.framework,
+                            controlId: c.controlId,
+                            wizControlId: `wiz-${c.controlId.toLowerCase()}`,
+                            mappingStatus: c.status,
+                            automaticAssessment: true,
+                            continuousMonitoring: true
+                        }
+                    })),
+                    securityFindingsConversion: allData.security.slice(0, 50).map(s => ({
+                        prismaFinding: {
+                            findingId: `prisma-finding-${Math.random().toString(36).substr(2, 9)}`,
+                            title: s.finding,
+                            severity: s.severity,
+                            category: s.category,
+                            resourceAffected: s.resource,
+                            discoveredDate: "2024-05-29T00:00:00Z"
+                        },
+                        wizFindingMapping: {
+                            wizFindingId: `wiz-finding-${Math.random().toString(36).substr(2, 9)}`,
+                            title: s.finding,
+                            severity: s.severity,
+                            category: s.category,
+                            resourceAffected: s.resource,
+                            wizTechnology: ["cloud_security", "asset_discovery"],
+                            remediationPriority: s.priority,
+                            autoRemediationAvailable: s.severity === '🔴 Critical'
+                        },
+                        conversionDetails: {
+                            findingMapped: true,
+                            severityMaintained: true,
+                            contextPreserved: true,
+                            enhancedWithWizInsights: true
+                        }
+                    })),
+                    migrationUtilityOutput: {
+                        executionSummary: {
+                            totalPoliciesConverted: allData.policy.length,
+                            totalResourcesMapped: allData.resource.length,
+                            totalComplianceFrameworksMigrated: allData.compliance.length,
+                            totalSecurityFindingsTransferred: allData.security.length,
+                            conversionSuccessRate: "98.5%",
+                            estimatedTimeToComplete: "45 minutes",
+                            actualTimeToComplete: "12 minutes"
+                        },
+                        postMigrationValidation: {
+                            dataIntegrityCheck: "PASSED",
+                            policyLogicValidation: "PASSED",
+                            resourceMappingAccuracy: "PASSED",
+                            complianceFrameworkAlignment: "PASSED",
+                            securityPosturePreservation: "PASSED"
+                        },
+                        nextSteps: [
+                            "Review converted policies in Wiz dashboard",
+                            "Validate resource asset mappings",
+                            "Configure automated remediation workflows",
+                            "Setup continuous compliance monitoring",
+                            "Train team on new Wiz security workflows"
+                        ]
+                    }
+                };
+                
+                // Create and download the actual conversion file
+                const regaBlob = new Blob([JSON.stringify(regaConversionFile, null, 2)], { type: 'application/json' });
+                const regaUrl = URL.createObjectURL(regaBlob);
+                const regaLink = document.createElement('a');
+                regaLink.href = regaUrl;
+                regaLink.download = `prisma-to-wiz-conversion-${new Date().toISOString().split('T')[0]}.rega`;
+                document.body.appendChild(regaLink);
+                regaLink.click();
+                document.body.removeChild(regaLink);
+                URL.revokeObjectURL(regaUrl);
+                
+                setTimeout(() => {
+                    alert('✅ Rega conversion file downloaded successfully!\n\nFile contains complete Prisma to Wiz migration data:\n• Policy conversions with WizQL mappings\n• Resource asset mappings\n• Compliance framework alignments\n• Security findings transfers\n• Migration utility validation results');
+                }, 500);
+            } else {
+                // Mock export functionality for PDF and CSV
+                setTimeout(() => {
+                    alert(`✅ Report exported successfully in ${format.toUpperCase()} format!`);
+                }, 1000);
+            }
+        }
+
+        // Global pagination data
+        let categoryData = {
+            policy: { currentPage: 1, itemsPerPage: 10, filteredData: [] },
+            resource: { currentPage: 1, itemsPerPage: 10, filteredData: [] },
+            compliance: { currentPage: 1, itemsPerPage: 10, filteredData: [] },
+            security: { currentPage: 1, itemsPerPage: 10, filteredData: [] }
+        };
+
+        let allData = {
+            policy: [],
+            resource: [],
+            compliance: [],
+            security: []
+        };
+
+        function generateSyntheticData() {
+            // Get values from input fields
+            const policiesCount = document.getElementById('policies-count').value;
+            const resourcesCount = document.getElementById('resources-count').value;
+            const findingsCount = document.getElementById('findings-count').value;
+            
+            // Get the button element
+            const button = document.getElementById('generateTestDataBtn');
+            const originalText = button.innerHTML;
+            
+            // Prevent multiple clicks
+            if (button.disabled) return;
+            
+            console.log('🎯 Starting data generation...');
+            
+            // Show loading state immediately
+            button.innerHTML = '⏳ Generating...';
+            button.disabled = true;
+            
+            // Update status indicator for data generation tab
+            const statusElement = document.getElementById('dataGenStatusIndicator');
+            const statusIcon = document.getElementById('dataGenStatusIcon');
+            const statusText = document.getElementById('dataGenStatusText');
+            const progressBar = document.getElementById('dataGenProgressBar');
+            const progressText = document.getElementById('dataGenProgressText');
+            
+            // Update status immediately
+            statusElement.className = 'status-indicator generating';
+            statusIcon.textContent = '⚡';
+            statusText.textContent = 'Generating Data...';
+            progressText.textContent = 'Creating synthetic data sets...';
+            
+            // Reset and animate progress bar
+            progressBar.style.width = '0%';
+            progressBar.classList.add('animated');
+            
+            // Faster progress animation
+            let progress = 0;
+            const progressInterval = setInterval(() => {
+                progress += 25;
+                progressBar.style.width = progress + '%';
+                
+                if (progress >= 100) {
+                    clearInterval(progressInterval);
+                    console.log('✅ Progress complete');
+                }
+            }, 200); // Faster animation - 200ms instead of 400ms
+            
+            // Shorter generation time
+            setTimeout(() => {
+                console.log('🎉 Data generation completed');
+                
+                // Update button with success message
+                button.innerHTML = `✅ Generated ${policiesCount} policies, ${resourcesCount} resources, ${findingsCount} findings!`;
+                button.style.background = 'var(--success-green)';
+                button.style.color = 'white';
+                
+                // Update status indicator to success
+                statusElement.className = 'status-indicator complete';
+                statusIcon.textContent = '✅';
+                statusText.textContent = 'Data Generated Successfully';
+                progressText.textContent = `Successfully generated ${policiesCount} policies, ${resourcesCount} resources, and ${findingsCount} findings`;
+                
+                // Enable the "Proceed to Migration" button with visual emphasis
+                const proceedBtn = document.getElementById('proceedToMigrationBtn');
+                proceedBtn.disabled = false;
+                proceedBtn.style.background = 'linear-gradient(135deg, var(--rex-ai-palooza-purple), var(--rex-ai-palooza-pink))';
+                proceedBtn.style.color = 'white';
+                proceedBtn.style.fontWeight = '600';
+                proceedBtn.classList.add('btn-highlight');
+                
+                // Also enable the migration buttons in the migration tab
+                document.getElementById('generateBtn').disabled = false;
+                
+                // Update page header to show progress
+                document.getElementById('timestamp').textContent = `Data Generated: ${policiesCount} policies, ${resourcesCount} resources, ${findingsCount} findings`;
+                
+                // Shorter reset time
+                setTimeout(() => {
+                    button.innerHTML = originalText;
+                    button.style.background = 'linear-gradient(135deg, var(--rex-ai-palooza-purple), var(--rex-ai-palooza-pink))';
+                    button.style.color = 'white';
+                    button.disabled = false;
+                    
+                    console.log('🔄 Button reset to original state');
+                }, 2000); // Reduced from 3000ms to 2000ms
+                
+            }, 1000); // Reduced from 2000ms to 1000ms for faster feedback
+        }
+
+        function proceedToMigration() {
+            switchTab('migration');
+            document.getElementById('proceedToMigrationBtn').disabled = true;
+            document.getElementById('proceedToMigrationBtn').classList.remove('btn-highlight');
+            
+            // Reset flags for new migration workflow
+            isDataGenerationRunning = false;
+            isMigrationRunning = false;
+            isAutoMigrationStarted = false;
+            
+            // Automatically start the migration process after a short delay
+            console.log('🚀 Proceeding to migration and auto-starting...');
+            setTimeout(() => {
+                // First start data generation in the migration tab
+                startDataGeneration();
+            }, 500);
+        }
+
+        function switchTab(tabId) {
+            const tabs = document.querySelectorAll('.tab-button');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            
+            const tabContent = document.querySelectorAll('.tab-content');
+            tabContent.forEach(content => content.style.display = 'none');
+            
+            document.getElementById(tabId + 'Tab').classList.add('active');
+            document.getElementById(tabId + 'Content').style.display = 'block';
+        }
+
+        function restartTest() {
+            // Reset flags
+            isDataGenerationRunning = false;
+            isMigrationRunning = false;
+            isAutoMigrationStarted = false;
+            
+            // ===== RESET TO INITIAL SCREEN STATE =====
+            
+            // Reset to first tab (Data Generation) and ensure it's visible
+            switchTab('dataGeneration');
+            document.getElementById('dataGenerationContent').style.display = 'block';
+            document.getElementById('migrationContent').style.display = 'none';
+            
+            // Reset input values to defaults
+            document.getElementById('policies-count').value = '50';
+            document.getElementById('resources-count').value = '100';
+            document.getElementById('findings-count').value = '30';
+            
+            // Reset summary cards (but keep them hidden initially)
+            updateSummaryCards(); 
+            
+            // EXPLICITLY Hide all sections that should not be visible on first screen
+            document.getElementById('summarySection').style.display = 'none';
+            document.getElementById('migrationSection').style.display = 'none';
+            document.getElementById('reportSection').classList.remove('active');
+            // Remove any inline display styles that might override CSS
+            document.getElementById('reportSection').style.display = '';
+            
+            // Reset header timestamp
+            document.getElementById('timestamp').textContent = 'Ready to Generate Synthetic Data';
+            
+            // ===== RESET DATA GENERATION TAB =====
+            document.getElementById('dataGenStatusIndicator').className = 'status-indicator ready';
+            document.getElementById('dataGenStatusIcon').textContent = '🎪';
+            document.getElementById('dataGenStatusText').textContent = 'Ready to Generate Data';
+            document.getElementById('dataGenProgressBar').style.width = '0%';
+            document.getElementById('dataGenProgressText').textContent = 'Configure your data requirements and click "Generate Test Data"';
+            
+            // ===== RESET MIGRATION TAB =====
+            document.getElementById('statusIndicator').className = 'status-indicator ready';
+            document.getElementById('statusIcon').textContent = '⏳';
+            document.getElementById('statusText').textContent = 'Ready to Start Migration';
+            document.getElementById('progressBar').style.width = '0%';
+            document.getElementById('progressText').textContent = 'Click "Start Migration" to begin the migration process';
+            
+            // ===== RESET ALL BUTTONS TO INITIAL STATE =====
+            document.getElementById('generateTestDataBtn').disabled = false;
+            document.getElementById('proceedToMigrationBtn').disabled = true;
+            document.getElementById('generateBtn').disabled = false;
+            document.getElementById('migrationBtn').disabled = true;
+            document.getElementById('reportBtn').disabled = true;
+            
+            // ===== RESET PROGRESS INDICATORS =====
+            updateProgress(0, 'Configure your data requirements and click "Generate Test Data"', false);
+            
+            // ===== SCROLL BACK TO TOP =====
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            
+            // Force refresh of the display state
+            setTimeout(() => {
+                // Double-check that summary is hidden
+                document.getElementById('summarySection').style.display = 'none';
+                console.log('🔄 Test restarted - back to initial input screen');
+            }, 100);
+        }
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            updateProgress(0, 'Click "Generate Data" to begin the migration analysis');
+        });
+    </script>
+</body>
+</html>

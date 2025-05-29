@@ -1,0 +1,28 @@
+{
+  "name": "prisma-wiz-migration-utility",
+  "version": "1.0.0",
+  "description": "Prisma to Wiz Migration Utility - Comprehensive Security Platform Migration Analysis",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rthexton1964/prisma-to-wiz-dev.git"
+  },
+  "keywords": ["security", "migration", "prisma", "wiz", "cloud", "compliance"],
+  "author": "Rex-AI-Palooza",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/rthexton1964/prisma-to-wiz-dev/issues"
+  },
+  "homepage": "https://github.com/rthexton1964/prisma-to-wiz-dev#readme",
+  "dependencies": {
+    "express": "^4.18.2",
+    "puppeteer": "^24.9.0"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}

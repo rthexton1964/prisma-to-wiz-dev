@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rex-AI-Palooza Prisma Cloud to Wiz Migration Utility</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .header {
+            background: #fff;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo img {
+            height: 40px;
+        }
+
+        .logo-text {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #A100FF;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+            align-items: center;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            position: relative;
+        }
+
+        .nav-links a:hover {
+            color: #A100FF;
+            background: rgba(161, 0, 255, 0.1);
+        }
+
+        .nav-links a.active {
+            color: #A100FF;
+            background: rgba(161, 0, 255, 0.15);
+            font-weight: 600;
+        }
+
+        .nav-links a.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80%;
+            height: 2px;
+            background: #A100FF;
+            border-radius: 1px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 3rem 0;
+            color: white;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .card h2 {
+            color: #A100FF;
+            margin-bottom: 1rem;
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .form-group input {
+            padding: 0.75rem;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #A100FF;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #A100FF, #667eea);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(161, 0, 255, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #6c757d, #495057);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #28a745, #20c997);
+        }
+
+        .status-card {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-left: 4px solid #A100FF;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            border-radius: 8px;
+        }
+
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .status-item {
+            text-align: center;
+            padding: 1rem;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .status-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #A100FF;
+        }
+
+        .status-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 0.5rem;
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+            display: none;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #A100FF;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .reports-section {
+            margin-top: 2rem;
+        }
+
+        .report-links {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .report-link {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            text-decoration: none;
+            color: #333;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .report-link:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            border-color: #A100FF;
+        }
+
+        .report-icon {
+            font-size: 2rem;
+            color: #A100FF;
+            margin-bottom: 1rem;
+        }
+
+        .footer {
+            background: #333;
+            color: white;
+            text-align: center;
+            padding: 2rem;
+            margin-top: 4rem;
+        }
+
+        .accenture-purple {
+            color: #A100FF;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #A100FF, #667eea);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2rem;
+            }
+            
+            .container {
+                padding: 1rem;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+
+        .success-message, .error-message {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            z-index: 1000;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            max-width: 400px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .success-message {
+            background: linear-gradient(135deg, #28a745, #20c997);
+        }
+
+        .error-message {
+            background: linear-gradient(135deg, #dc3545, #fd7e14);
+        }
+
+        .success-message.show, .error-message.show {
+            transform: translateX(0);
+        }
+
+        /* Enhanced Status Modal */
+        .status-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            backdrop-filter: blur(5px);
+        }
+
+        .status-modal.show {
+            display: flex;
+        }
+
+        .status-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 16px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            position: relative;
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px) scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .status-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            animation: pulse 2s infinite;
+        }
+
+        .status-icon.processing {
+            color: #A100FF;
+            animation: spin 2s linear infinite;
+        }
+
+        .status-icon.success {
+            color: #28a745;
+            animation: bounce 0.6s ease;
+        }
+
+        .status-icon.error {
+            color: #dc3545;
+            animation: shake 0.6s ease;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+
+        .status-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #333;
+        }
+
+        .status-description {
+            color: #666;
+            margin-bottom: 1.5rem;
+            line-height: 1.5;
+        }
+
+        .status-steps {
+            text-align: left;
+            margin-bottom: 1.5rem;
+        }
+
+        .status-step {
+            display: flex;
+            align-items: center;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .status-step:last-child {
+            border-bottom: none;
+        }
+
+        .step-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            margin-right: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .step-icon.pending {
+            background: #e9ecef;
+            color: #6c757d;
+        }
+
+        .step-icon.processing {
+            background: #A100FF;
+            color: white;
+            animation: pulse 1.5s infinite;
+        }
+
+        .step-icon.completed {
+            background: #28a745;
+            color: white;
+        }
+
+        .step-icon.failed {
+            background: #dc3545;
+            color: white;
+        }
+
+        .step-text {
+            flex: 1;
+            font-weight: 500;
+        }
+
+        .step-text.processing {
+            color: #A100FF;
+        }
+
+        .step-text.completed {
+            color: #28a745;
+        }
+
+        .step-text.failed {
+            color: #dc3545;
+        }
+
+        .progress-bar-container {
+            background: #e9ecef;
+            border-radius: 10px;
+            height: 8px;
+            margin: 1rem 0;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #A100FF, #FF006E);
+            border-radius: 10px;
+            transition: width 0.3s ease;
+            position: relative;
+        }
+
+        .progress-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .close-modal-btn {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background 0.3s ease;
+        }
+
+        .close-modal-btn:hover {
+            background: #5a6268;
+        }
+
+        .close-modal-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-text">🔄 Rex-AI-Palooza</div>
+                <span style="color: #666;">Migration Platform</span>
+            </div>
+            <nav>
+                <ul class="nav-links">
+                    <li><a href="/" class="active">Dashboard</a></li>
+                    <li><a href="/reports">Reports</a></li>
+                    <li><a href="#" onclick="showAbout()">About</a></li>
+                    <li><a href="#" onclick="refreshStatus()" title="Refresh Status">
+                        <i class="fas fa-sync-alt"></i>
+                    </a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div class="container">
+                <h1>Rex-AI-Palooza Migration Platform</h1>
+                <p>Enterprise-grade Prisma Cloud to Wiz security policy migration with comprehensive analytics</p>
+            </div>
+        </section>
+
+        <div class="container">
+            <!-- Status Overview -->
+            <div class="card">
+                <h2><i class="fas fa-chart-line"></i> Migration Status</h2>
+                <div id="status-overview" class="status-card">
+                    <div class="status-grid">
+                        <div class="status-item">
+                            <div class="status-number" id="policies-count">-</div>
+                            <div class="status-label">Policies</div>
+                        </div>
+                        <div class="status-item">
+                            <div class="status-number" id="resources-count">-</div>
+                            <div class="status-label">Resources</div>
+                        </div>
+                        <div class="status-item">
+                            <div class="status-number" id="frameworks-count">-</div>
+                            <div class="status-label">Frameworks</div>
+                        </div>
+                        <div class="status-item">
+                            <div class="status-number" id="findings-count">-</div>
+                            <div class="status-label">Findings</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Data Generation -->
+            <div class="card">
+                <h2><i class="fas fa-database"></i> Generate Synthetic Data</h2>
+                <p style="margin-bottom: 1.5rem; color: #666;">Create realistic test data for migration testing and validation</p>
+                
+                <div class="status-card" style="margin-bottom: 1.5rem;">
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <div style="display: flex; align-items: center; gap: 0.5rem;">
+                            <i class="fas fa-circle" id="data-status-icon" style="color: #dc3545; font-size: 0.8rem;"></i>
+                            <span id="data-status-text" style="font-weight: 600;">No Data Generated</span>
+                        </div>
+                        <div style="font-size: 0.9rem; color: #666;" id="data-timestamp"></div>
+                    </div>
+                </div>
+                
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="policies">Security Policies</label>
+                        <input type="number" id="policies" value="12" min="1" max="50">
+                    </div>
+                    <div class="form-group">
+                        <label for="resources">Cloud Resources</label>
+                        <input type="number" id="resources" value="12" min="1" max="50">
+                    </div>
+                    <div class="form-group">
+                        <label for="findings">Security Findings</label>
+                        <input type="number" id="findings" value="3" min="1" max="20">
+                    </div>
+                </div>
+                
+                <button class="btn" onclick="generateData()" id="generate-btn">
+                    <i class="fas fa-magic"></i> Generate Test Data
+                </button>
+            </div>
+
+            <!-- Migration Execution -->
+            <div class="card">
+                <h2><i class="fas fa-exchange-alt"></i> Execute Migration</h2>
+                <p style="margin-bottom: 1.5rem; color: #666;">Transform Prisma Cloud policies to Wiz-compatible format</p>
+                
+                <div class="status-card" style="margin-bottom: 1.5rem;">
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <div style="display: flex; align-items: center; gap: 0.5rem;">
+                            <i class="fas fa-circle" id="migration-status-icon" style="color: #dc3545; font-size: 0.8rem;"></i>
+                            <span id="migration-status-text" style="font-weight: 600;">Migration Not Started</span>
+                        </div>
+                        <div style="font-size: 0.9rem; color: #666;" id="migration-timestamp"></div>
+                    </div>
+                </div>
+                
+                <div class="progress-bar">
+                    <div class="progress-fill" id="migration-progress"></div>
+                </div>
+                
+                <button class="btn" onclick="runMigration()" id="migrate-btn">
+                    <i class="fas fa-rocket"></i> Start Migration
+                </button>
+            </div>
+
+            <!-- Reports Section -->
+            <div class="card reports-section">
+                <h2><i class="fas fa-file-alt"></i> Migration Reports</h2>
+                <p style="margin-bottom: 1.5rem; color: #666;">Access comprehensive migration analytics and compliance reports</p>
+                
+                <div class="report-links">
+                    <a href="/view-report/html" target="_blank" class="report-link">
+                        <div class="report-icon"><i class="fas fa-chart-pie"></i></div>
+                        <h3>Interactive Dashboard</h3>
+                        <p>Visual analytics with charts and metrics</p>
+                    </a>
+                    
+                    <a href="/view-report/json" target="_blank" class="report-link">
+                        <div class="report-icon"><i class="fas fa-file-code"></i></div>
+                        <h3>JSON Report</h3>
+                        <p>Detailed migration status and metadata</p>
+                    </a>
+                    
+                    <a href="/view-report/wiz-output" target="_blank" class="report-link">
+                        <div class="report-icon"><i class="fas fa-download"></i></div>
+                        <h3>Wiz Output</h3>
+                        <p>Migrated policies in Wiz format</p>
+                    </a>
+                    
+                    <a href="/download/migration_report.json" class="report-link">
+                        <div class="report-icon"><i class="fas fa-file-download"></i></div>
+                        <h3>Download Report</h3>
+                        <p>Export migration report as JSON</p>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Alerts -->
+            <div id="success-alert" class="alert alert-success">
+                <strong>Success!</strong> <span id="success-message"></span>
+            </div>
+            
+            <div id="error-alert" class="alert alert-error">
+                <strong>Error!</strong> <span id="error-message"></span>
+            </div>
+            
+            <div id="loading" class="loading">
+                <div class="spinner"></div>
+                <p>Processing migration...</p>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 Rex-AI-Palooza. All rights reserved. | Prisma Cloud to Wiz Migration Utility</p>
+            <p style="margin-top: 0.5rem; opacity: 0.8;">Powered by <span class="accenture-purple">Accenture Security</span></p>
+        </div>
+    </footer>
+
+    <div class="status-modal" id="status-modal">
+        <div class="status-content">
+            <i class="fas fa-circle-notch fa-spin status-icon processing"></i>
+            <h2 class="status-title">Migration Status</h2>
+            <p class="status-description">Please wait while we process your migration request...</p>
+            <div class="status-steps">
+                <div class="status-step">
+                    <div class="step-icon pending"><i class="fas fa-circle"></i></div>
+                    <span class="step-text">Preparing data...</span>
+                </div>
+                <div class="status-step">
+                    <div class="step-icon pending"><i class="fas fa-circle"></i></div>
+                    <span class="step-text">Transforming policies...</span>
+                </div>
+                <div class="status-step">
+                    <div class="step-icon pending"><i class="fas fa-circle"></i></div>
+                    <span class="step-text">Generating reports...</span>
+                </div>
+            </div>
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="status-progress"></div>
+            </div>
+            <button class="close-modal-btn" onclick="closeStatusModal()">Close</button>
+        </div>
+    </div>
+
+    <script>
+        // Load status on page load
+        window.addEventListener('load', loadStatus);
+
+        function loadStatus() {
+            fetch('/api/status')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.summary) {
+                        document.getElementById('policies-count').textContent = 
+                            `${data.summary.migrated_policies || 0}/${data.summary.total_policies || 0}`;
+                        document.getElementById('resources-count').textContent = 
+                            `${data.summary.migrated_resources || 0}/${data.summary.total_resources || 0}`;
+                        document.getElementById('frameworks-count').textContent = 
+                            `${data.summary.migrated_frameworks || 0}/${data.summary.total_compliance_frameworks || 0}`;
+                        document.getElementById('findings-count').textContent = 
+                            `${data.summary.migrated_findings || 0}/${data.summary.total_security_findings || 0}`;
+                    }
+
+                    // Update data generation status
+                    const dataStatusIcon = document.getElementById('data-status-icon');
+                    const dataStatusText = document.getElementById('data-status-text');
+                    const dataTimestamp = document.getElementById('data-timestamp');
+                    
+                    if (data.files.synthetic_data) {
+                        dataStatusIcon.style.color = '#28a745';
+                        dataStatusText.textContent = 'Synthetic Data Available';
+                        dataTimestamp.textContent = 'Ready for migration';
+                    } else {
+                        dataStatusIcon.style.color = '#dc3545';
+                        dataStatusText.textContent = 'No Data Generated';
+                        dataTimestamp.textContent = '';
+                    }
+
+                    // Update migration status
+                    const migrationStatusIcon = document.getElementById('migration-status-icon');
+                    const migrationStatusText = document.getElementById('migration-status-text');
+                    const migrationTimestamp = document.getElementById('migration-timestamp');
+                    
+                    if (data.files.migration_report && data.files.wiz_output) {
+                        migrationStatusIcon.style.color = '#28a745';
+                        migrationStatusText.textContent = 'Migration Completed';
+                        migrationTimestamp.textContent = 'Reports available';
+                    } else if (data.files.synthetic_data) {
+                        migrationStatusIcon.style.color = '#ffc107';
+                        migrationStatusText.textContent = 'Ready to Migrate';
+                        migrationTimestamp.textContent = 'Data loaded, ready to start';
+                    } else {
+                        migrationStatusIcon.style.color = '#dc3545';
+                        migrationStatusText.textContent = 'Migration Not Started';
+                        migrationTimestamp.textContent = 'Generate data first';
+                    }
+                })
+                .catch(error => console.error('Error loading status:', error));
+        }
+
+        function generateData() {
+            const policies = document.getElementById('policies').value;
+            const resources = document.getElementById('resources').value;
+            const findings = document.getElementById('findings').value;
+            
+            // Show enhanced status modal for data generation
+            showDataGenerationModal();
+            
+            fetch('/generate-data', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    policies: parseInt(policies),
+                    resources: parseInt(resources),
+                    findings: parseInt(findings)
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showDataGenerationSuccess(data.summary);
+                    loadStatus();
+                    document.getElementById('data-status-icon').style.color = '#28a745';
+                    document.getElementById('data-status-text').textContent = 'Data Generated';
+                    document.getElementById('data-timestamp').textContent = `Last updated: ${new Date().toLocaleTimeString()}`;
+                } else {
+                    showDataGenerationError(data.error);
+                }
+            })
+            .catch(error => {
+                showDataGenerationError('Failed to generate data: ' + error.message);
+            });
+        }
+
+        function runMigration() {
+            // Show enhanced status modal for migration
+            showMigrationModal();
+            
+            fetch('/run-migration', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showMigrationSuccess(data);
+                    loadStatus();
+                    document.getElementById('migration-status-icon').style.color = '#28a745';
+                    document.getElementById('migration-status-text').textContent = 'Migration Completed';
+                    document.getElementById('migration-timestamp').textContent = `Completed: ${new Date().toLocaleTimeString()}`;
+                } else {
+                    showMigrationError(data.error);
+                }
+            })
+            .catch(error => {
+                showMigrationError('Migration failed: ' + error.message);
+            });
+        }
+
+        function updateProgress(percent) {
+            document.getElementById('migration-progress').style.width = percent + '%';
+        }
+
+        function showLoading() {
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('migrate-btn').disabled = true;
+            document.getElementById('generate-btn').disabled = true;
+        }
+
+        function hideLoading() {
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('migrate-btn').disabled = false;
+            document.getElementById('generate-btn').disabled = false;
+        }
+
+        function showSuccess(message) {
+            showToast(message, 'success');
+        }
+
+        function showError(message) {
+            showToast(message, 'error');
+        }
+
+        function showToast(message, type) {
+            // Remove existing toasts
+            const existingToasts = document.querySelectorAll('.success-message, .error-message');
+            existingToasts.forEach(toast => toast.remove());
+
+            // Create new toast
+            const toast = document.createElement('div');
+            toast.className = type === 'success' ? 'success-message' : 'error-message';
+            toast.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+                <span style="margin-left: 0.5rem;">${message}</span>
+            `;
+            
+            document.body.appendChild(toast);
+            
+            // Show toast
+            setTimeout(() => toast.classList.add('show'), 100);
+            
+            // Hide toast after 4 seconds
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        function refreshStatus() {
+            const refreshIcon = document.querySelector('[title="Refresh Status"] i');
+            refreshIcon.style.animation = 'spin 1s linear';
+            loadStatus();
+            setTimeout(() => {
+                refreshIcon.style.animation = '';
+            }, 1000);
+        }
+
+        function showAbout() {
+            const aboutContent = `
+                <div style="background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 8px 32px rgba(0,0,0,0.1); max-width: 600px; margin: 2rem auto;">
+                    <h2 style="color: #A100FF; margin-bottom: 1rem;"><i class="fas fa-info-circle"></i> About Rex-AI-Palooza</h2>
+                    <p style="margin-bottom: 1rem; line-height: 1.6;">
+                        Rex-AI-Palooza is an enterprise-grade migration utility designed to seamlessly transform 
+                        Prisma Cloud security policies and configurations to Wiz-compatible format.
+                    </p>
+                    <h3 style="color: #A100FF; margin: 1.5rem 0 0.5rem 0;">Key Features:</h3>
+                    <ul style="margin-left: 1.5rem; line-height: 1.8;">
+                        <li>Synthetic data generation for testing</li>
+                        <li>Real-time migration progress tracking</li>
+                        <li>Comprehensive compliance reporting</li>
+                        <li>Interactive analytics dashboard</li>
+                        <li>Multiple export formats (JSON, HTML)</li>
+                    </ul>
+                    <div style="text-align: center; margin-top: 2rem;">
+                        <button onclick="closeAbout()" style="background: linear-gradient(135deg, #A100FF, #667eea); color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 6px; cursor: pointer;">
+                            Close
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            const overlay = document.createElement('div');
+            overlay.id = 'about-overlay';
+            overlay.style.cssText = `
+                position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+                background: rgba(0,0,0,0.5); z-index: 1000; display: flex; 
+                align-items: center; justify-content: center; padding: 2rem;
+            `;
+            overlay.innerHTML = aboutContent;
+            document.body.appendChild(overlay);
+            
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) closeAbout();
+            });
+        }
+
+        function closeAbout() {
+            const overlay = document.getElementById('about-overlay');
+            if (overlay) overlay.remove();
+        }
+
+        function showStatusModal() {
+            const statusModal = document.getElementById('status-modal');
+            statusModal.classList.add('show');
+        }
+
+        function closeStatusModal() {
+            const statusModal = document.getElementById('status-modal');
+            statusModal.classList.remove('show');
+        }
+
+        function showDataGenerationModal() {
+            const statusModal = document.getElementById('status-modal');
+            statusModal.classList.add('show');
+            const statusContent = document.querySelector('.status-content');
+            statusContent.innerHTML = `
+                <i class="fas fa-circle-notch fa-spin status-icon processing"></i>
+                <h2 class="status-title">Data Generation Status</h2>
+                <p class="status-description">Please wait while we generate synthetic data...</p>
+                <div class="status-steps">
+                    <div class="status-step">
+                        <div class="step-icon pending"><i class="fas fa-circle"></i></div>
+                        <span class="step-text">Preparing data...</span>
+                    </div>
+                    <div class="status-step">
+                        <div class="step-icon pending"><i class="fas fa-circle"></i></div>
+                        <span class="step-text">Generating policies...</span>
+                    </div>
+                    <div class="status-step">
+                        <div class="step-icon pending"><i class="fas fa-circle"></i></div>
+                        <span class="step-text">Generating resources...</span>
+                    </div>
+                </div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar" id="status-progress"></div>
+                </div>
+                <button class="close-modal-btn" onclick="closeStatusModal()">Close</button>
+            `;
+        }
+
+        function showDataGenerationSuccess(summary) {
+            const statusModal = document.getElementById('status-modal');
+            const statusContent = document.querySelector('.status-content');
+            statusContent.innerHTML = `
+                <i class="fas fa-check-circle status-icon success"></i>
+                <h2 class="status-title">Data Generation Success</h2>
+                <p class="status-description">Synthetic data generated successfully!</p>
+                <div class="status-steps">
+                    <div class="status-step">
+                        <div class="step-icon completed"><i class="fas fa-check"></i></div>
+                        <span class="step-text">Policies generated: ${summary.total_policies}</span>
+                    </div>
+                    <div class="status-step">
+                        <div class="step-icon completed"><i class="fas fa-check"></i></div>
+                        <span class="step-text">Resources generated: ${summary.total_resources}</span>
+                    </div>
+                    <div class="status-step">
+                        <div class="step-icon completed"><i class="fas fa-check"></i></div>
+                        <span class="step-text">Findings generated: ${summary.total_security_findings}</span>
+                    </div>
+                </div>
+                <button class="close-modal-btn" onclick="closeStatusModal()">Close</button>
+            `;
+        }
+
+        function showDataGenerationError(error) {
+            const statusModal = document.getElementById('status-modal');
+            const statusContent = document.querySelector('.status-content');
+            statusContent.innerHTML = `
+                <i class="fas fa-exclamation-circle status-icon error"></i>
+                <h2 class="status-title">Data Generation Error</h2>
+                <p class="status-description">Error generating synthetic data: ${error}</p>
+                <button class="close-modal-btn" onclick="closeStatusModal()">Close</button>
+            `;
+        }
+
+        function showMigrationModal() {
+            const statusModal = document.getElementById('status-modal');
+            statusModal.classList.add('show');
+            const statusContent = document.querySelector('.status-content');
+            statusContent.innerHTML = `
+                <i class="fas fa-circle-notch fa-spin status-icon processing"></i>
+                <h2 class="status-title">Migration Status</h2>
+                <p class="status-description">Please wait while we process your migration request...</p>
+                <div class="status-steps">
+                    <div class="status-step">
+                        <div class="step-icon pending"><i class="fas fa-circle"></i></div>
+                        <span class="step-text">Preparing data...</span>
+                    </div>
+                    <div class="status-step">
+                        <div class="step-icon pending"><i class="fas fa-circle"></i></div>
+                        <span class="step-text">Transforming policies...</span>
+                    </div>
+                    <div class="status-step">
+                        <div class="step-icon pending"><i class="fas fa-circle"></i></div>
+                        <span class="step-text">Generating reports...</span>
+                    </div>
+                </div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar" id="status-progress"></div>
+                </div>
+                <button class="close-modal-btn" onclick="closeStatusModal()">Close</button>
+            `;
+        }
+
+        function showMigrationSuccess(data) {
+            const statusModal = document.getElementById('status-modal');
+            const statusContent = document.querySelector('.status-content');
+            statusContent.innerHTML = `
+                <i class="fas fa-check-circle status-icon success"></i>
+                <h2 class="status-title">Migration Success</h2>
+                <p class="status-description">Migration completed successfully!</p>
+                <div class="status-steps">
+                    <div class="status-step">
+                        <div class="step-icon completed"><i class="fas fa-check"></i></div>
+                        <span class="step-text">Policies migrated: ${data.summary.migrated_policies}</span>
+                    </div>
+                    <div class="status-step">
+                        <div class="step-icon completed"><i class="fas fa-check"></i></div>
+                        <span class="step-text">Resources migrated: ${data.summary.migrated_resources}</span>
+                    </div>
+                    <div class="status-step">
+                        <div class="step-icon completed"><i class="fas fa-check"></i></div>
+                        <span class="step-text">Findings migrated: ${data.summary.migrated_findings}</span>
+                    </div>
+                </div>
+                <button class="close-modal-btn" onclick="closeStatusModal()">Close</button>
+            `;
+        }
+
+        function showMigrationError(error) {
+            const statusModal = document.getElementById('status-modal');
+            const statusContent = document.querySelector('.status-content');
+            statusContent.innerHTML = `
+                <i class="fas fa-exclamation-circle status-icon error"></i>
+                <h2 class="status-title">Migration Error</h2>
+                <p class="status-description">Error migrating data: ${error}</p>
+                <button class="close-modal-btn" onclick="closeStatusModal()">Close</button>
+            `;
+        }
+
+        // Auto-refresh status every 30 seconds
+        setInterval(loadStatus, 30000);
+    </script>
+</body>
+</html>
